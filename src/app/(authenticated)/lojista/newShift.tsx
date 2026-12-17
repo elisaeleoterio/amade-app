@@ -31,12 +31,16 @@ export default function StartShiftScreen() {
   const [minute, setMinute] = useState(currentMinute);
 
   const handleStartShift = () => {
+    const h = Math.min(Math.max(parseInt(hour, 10) || 0, 0), 23);
+    const m = Math.min(Math.max(parseInt(minute, 10) || 0, 0), 59);
+
     const dateStr = `${String(selectedDate.getDate()).padStart(2, "0")}/${String(
       selectedDate.getMonth() + 1,
     ).padStart(2, "0")}/${selectedDate.getFullYear()}`;
-    const timeStr = `${hour}:${minute}`;
+    const timeStr = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+
     startShift(dateStr, timeStr);
-    router.replace("/(authenticated)/lojista/shift/active");
+    router.push("/(authenticated)/lojista/shift/ActiveShiftScreen");
   };
   const op: Intl.DateTimeFormatOptions = {
     year: "numeric",
