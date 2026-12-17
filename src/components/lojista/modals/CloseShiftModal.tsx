@@ -4,6 +4,7 @@ import { Text } from "@/components/ui/text";
 import { roleConfig } from "@/constants/theme";
 import { useShift } from "@/contexts/ShiftContext";
 import { Role } from "@/types/role.type";
+import { exportShiftToExcel } from "@/utils/exportShift";
 import { Check, ChevronDown } from "lucide-react-native";
 import { useState } from "react";
 import {
@@ -46,7 +47,7 @@ export const CloseShiftModal = ({
 }: CloseShiftModalProps) => {
   const role: Role = "lojista";
   const colors = roleConfig[role];
-  const { shift } = useShift();
+  const { shift, sales } = useShift();
 
   const [hasObservation, setHasObservation] = useState(false);
   const [observationType, setObservationType] = useState(TYPE_PLACEHOLDER);
@@ -82,14 +83,28 @@ export const CloseShiftModal = ({
     setNote("");
   };
 
-  // Ajustar para imprimir planilha
-  const handlePrint = () => {
-    const payload = getPayload();
+  const handlePrint = async () => {
+    if (!shift) {
+      toast.error("Sem dados para exportar");
+      return;
+    }
 
-    if (onPrintReport) {
-      onPrintReport(payload);
+    const observation = {
+      observationType:
+        observationType === TYPE_PLACEHOLDER ? "" : observationType,
+      note: note.trim(),
+    };
+
+    toast.info("Gerando relatório...");
+
+    const success = await exportShiftToExcel(shift, sales, observation);
+
+    if (success) {
+      toast.success("Relatório gerado com sucesso!");
     } else {
-      toast.info("Gerando relatório de caixa...");
+      toast.error("Erro ao gerar arquivo", {
+        description: "Não foi possível criar o relatório em Excel.",
+      });
     }
   };
 
