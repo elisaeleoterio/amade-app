@@ -14,6 +14,7 @@ interface ItemCardProps {
   paymentMethod?: string;
   onPress?: () => void;
   quantity?: number;
+  pressable?: boolean;
 }
 
 export const ProductCard = ({
@@ -26,6 +27,7 @@ export const ProductCard = ({
   paymentMethod,
   onPress,
   quantity,
+  pressable = true,
 }: ItemCardProps) => {
   const colors = roleConfig[role];
 
@@ -50,6 +52,7 @@ export const ProductCard = ({
 
   return (
     <TouchableOpacity
+      disabled={!pressable}
       activeOpacity={0.5}
       onPress={onPress}
       className="mb-4 w-full flex-row rounded-3xl border-[1.5px] p-3 bg-general-bg"
