@@ -4,11 +4,12 @@ import { RedirectCard } from "@/components/shared/redirectCard";
 import { ScreenTemplate } from "@/components/templates/screen-template";
 import { Text } from "@/components/ui/text";
 import { roleConfig } from "@/constants/theme";
+import { useShift } from "@/contexts/ShiftContext";
 import { fetchMockShifts, Shift } from "@/mocks/shiftsMock";
 import { MOCK_USER_ARTESAO_LOJISTA, UserProfile } from "@/mocks/userMock";
 import { Role } from "@/types/role.type";
 import { useRouter } from "expo-router";
-import { FolderOpen } from "lucide-react-native";
+import { FolderOpen, Play } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -24,6 +25,7 @@ export default function WelcomeScreenLojista() {
 
   const [recentShifts, setRecentShifts] = useState<Shift[]>([]);
   const [loading, setLoading] = useState(true);
+  const { isShiftActive, shift, sales } = useShift();
 
   const router = useRouter();
 
@@ -134,13 +136,27 @@ export default function WelcomeScreenLojista() {
           )}
 
           {/* Card de Iniciar Turno */}
-          <RedirectCard
-            title="Iniciar Shift"
-            description="Iniciar um período de vendas para registrar produtos."
-            icon={FolderOpen}
-            route="/(authenticated)/lojista/newShift"
-            role={role}
-          />
+          {isShiftActive ? (
+            <RedirectCard
+              title="Turno em andamento"
+              description={
+                shift
+                  ? `Iniciado em ${shift.date} às ${shift.startTime} com ${sales.length} venda(s). Toque para continuar.`
+                  : `Turno com ${sales.length} venda(s) até o momento. Toque para continuar.`
+              }
+              icon={Play}
+              route="/(authenticated)/lojista/shift/ActiveShiftScreen"
+              role={role}
+            />
+          ) : (
+            <RedirectCard
+              title="Iniciar Turno"
+              description="Iniciar um período de vendas para registrar produtos."
+              icon={FolderOpen}
+              route="/(authenticated)/lojista/newShift"
+              role={role}
+            />
+          )}
         </View>
       </ScrollView>
     </ScreenTemplate>
