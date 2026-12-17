@@ -11,7 +11,7 @@ import {
 } from "@/contexts/ShiftContext";
 import { fetchMockProducts, Product } from "@/mocks/productMock";
 import { Role } from "@/types/role.type";
-import { Check, ChevronDown, Minus, Plus, Search } from "lucide-react-native";
+import { Check, ChevronDown, Minus, Plus } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { Modal, ScrollView, TouchableOpacity, View } from "react-native";
 
@@ -173,18 +173,14 @@ export const AddProductModal = ({
               <Text className="mb-2 font-poppins-medium text-md text-lojista-dark">
                 Buscar Produto (Nome ou Código)
               </Text>
-              {/* TODO arrumr borda para engoblar certo */}
-              <View className="h-12 flex-row items-center rounded-2xl bg-lojista-main/5 px-4">
-                <Input
-                  appRole={role}
-                  placeholder="Nome ou Código do Produto"
-                  placeholderTextColor={colors.main}
-                  value={searchQuery}
-                  onChangeText={handleSearchChange}
-                  className="flex-1 font-poppins-regular text-md text-lojista-main bg-transparent"
-                />
-                <Search size={20} color={colors.main} />
-              </View>
+              <Input
+                appRole={role}
+                placeholder="Nome ou Código do Produto"
+                placeholderTextColor={colors.main}
+                value={searchQuery}
+                onChangeText={handleSearchChange}
+                className="bg-lojista-main/10 h-12 flex-row items-center px-4 rounded-2xl flex-1 font-poppins-regular text-md text-lojista-main"
+              />
 
               {searchQuery.length >= 2 && !previewProduct && (
                 <View className="absolute top-[75px] w-full max-h-56 rounded-xl bg-white shadow-lg elevation-5 border border-gray-100 overflow-hidden z-50">
