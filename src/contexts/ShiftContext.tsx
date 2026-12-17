@@ -2,8 +2,19 @@ import { Product } from "@/mocks/productMock";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-// A chave (nome do arquivo) onde vamos salvar os dados no celular
+// chave do arquivo
 const SHIFT_STORAGE_KEY = "@amade_current_shift";
+
+export const MIN_ITEM_QUANTITY = 1;
+export const MAX_ITEM_QUANTITY = 999;
+
+export const clampQuantity = (value: number) => {
+  if (!Number.isFinite(value)) return MIN_ITEM_QUANTITY;
+  return Math.min(
+    Math.max(Math.floor(value), MIN_ITEM_QUANTITY),
+    MAX_ITEM_QUANTITY,
+  );
+};
 
 export type CartItem = {
   product: Product;
@@ -12,7 +23,15 @@ export type CartItem = {
   discountType: "percentage" | "value";
   discountValue: number;
   finalPrice: number;
+  quantity: number;
 };
+
+export const getItemTotal = (item: CartItem) => item.finalPrice * item.quantity;
+
+const withQuantity = (item: CartItem): CartItem => ({
+  ...item,
+  quantity: clampQuantity(item.quantity),
+});
 
 export type Sale = {
   id: string;
@@ -21,8 +40,14 @@ export type Sale = {
   total: number;
 };
 
+export type ActiveShift = {
+  date: string;
+  startTime: string;
+};
+
 interface ShiftContextData {
   isShiftActive: boolean;
+  shift: ActiveShift | null;
   startShift: (date: string, time: string) => void;
   closeShift: () => void;
   cancelShift: () => Promise<void>;
@@ -33,18 +58,20 @@ interface ShiftContextData {
   removeFromCart: (productId: string) => void;
   updateCartItem: (productId: string, updates: Partial<CartItem>) => void;
   clearCart: () => void;
+  cartTotal: number;
 }
 
 const ShiftContext = createContext<ShiftContextData>({} as ShiftContextData);
 
 export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
   const [isShiftActive, setIsShiftActive] = useState(false);
+  const [shift, setShift] = useState<ActiveShift | null>(null);
   const [sales, setSales] = useState<Sale[]>([]);
   const [currentCart, setCurrentCart] = useState<CartItem[]>([]);
 
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // 1. LER DADOS AO ABRIR O APP
+  // Lê dados ao abrir o app
   useEffect(() => {
     const loadSavedShift = async () => {
       try {
@@ -52,28 +79,34 @@ export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
         if (storedData) {
           const parsedData = JSON.parse(storedData);
           setIsShiftActive(parsedData.isShiftActive || false);
-          setSales(parsedData.sales || []);
-          setCurrentCart(parsedData.currentCart || []);
+          setShift(parsedData.shift || null);
+          setSales(
+            (parsedData.sales || []).map((sale: Sale) => ({
+              ...sale,
+              items: (sale.items || []).map(withQuantity),
+            })),
+          );
+          setCurrentCart((parsedData.currentCart || []).map(withQuantity));
         }
       } catch (error) {
         console.error("Erro ao carregar turno do disco:", error);
       } finally {
-        setIsHydrated(true); // Avisa que terminou de ler
+        setIsHydrated(true);
       }
     };
 
     loadSavedShift();
-  }, []); // O array vazio garante que isso rode apenas 1 vez quando o app abre
+  }, []);
 
-  // 2. SALVAR DADOS SEMPRE QUE HOUVER MUDANÇA
+  // Salva dados ao alterar
   useEffect(() => {
-    // Evita que ele salve o estado inicial vazio ANTES de terminar de ler o disco
     if (!isHydrated) return;
 
     const saveShiftData = async () => {
       try {
         const dataToSave = JSON.stringify({
           isShiftActive,
+          shift,
           sales,
           currentCart,
         });
@@ -84,25 +117,27 @@ export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     saveShiftData();
-  }, [isShiftActive, sales, currentCart, isHydrated]); // Sempre que uma dessas variáveis mudar, o useEffect é disparado
+  }, [isShiftActive, shift, sales, currentCart, isHydrated]);
 
-  const startShift = () => setIsShiftActive(true);
+  const startShift = (date: string, time: string) => {
+    setShift({ date, startTime: time });
+    setIsShiftActive(true);
+  };
 
   const closeShift = () => {
     setIsShiftActive(false);
+    setShift(null);
     setSales([]);
     setCurrentCart([]);
-    // Quando fechar o turno, podemos limpar o disco rígido também (opcional)
     AsyncStorage.removeItem(SHIFT_STORAGE_KEY);
   };
 
   const cancelShift = async () => {
-    // Limpa a memória (Context)
     setIsShiftActive(false);
+    setShift(null);
     setSales([]);
     setCurrentCart([]);
 
-    // Limpa o disco rígido (AsyncStorage)
     try {
       await AsyncStorage.removeItem(SHIFT_STORAGE_KEY);
     } catch (error) {
@@ -111,7 +146,7 @@ export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const addToCart = (item: CartItem) =>
-    setCurrentCart((prev) => [...prev, item]);
+    setCurrentCart((prev) => [...prev, withQuantity(item)]);
 
   const removeFromCart = (id: string) =>
     setCurrentCart((prev) => prev.filter((item) => item.product.id !== id));
@@ -119,7 +154,13 @@ export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
   const updateCartItem = (id: string, updates: Partial<CartItem>) => {
     setCurrentCart((prev) =>
       prev.map((item) =>
-        item.product.id === id ? { ...item, ...updates } : item,
+        item.product.id === id
+          ? {
+              ...item,
+              ...updates,
+              quantity: clampQuantity(updates.quantity ?? item.quantity),
+            }
+          : item,
       ),
     );
   };
@@ -128,15 +169,20 @@ export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
 
   const addSaleToShift = (sale: Sale) => setSales((prev) => [...prev, sale]);
 
-  // Se os dados ainda não foram carregados, não renderiza as telas do app para evitar que o usuário veja a tela piscar
+  const cartTotal = currentCart.reduce(
+    (sum, item) => sum + getItemTotal(item),
+    0,
+  );
+
   if (!isHydrated) {
-    return null; // Aqui você pode retornar um ActivityIndicator (carregamento) se quiser
+    return null;
   }
 
   return (
     <ShiftContext.Provider
       value={{
         isShiftActive,
+        shift,
         startShift,
         closeShift,
         cancelShift,
@@ -147,6 +193,7 @@ export const ShiftProvider = ({ children }: { children: React.ReactNode }) => {
         removeFromCart,
         updateCartItem,
         clearCart,
+        cartTotal,
       }}
     >
       {children}
