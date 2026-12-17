@@ -53,7 +53,7 @@ export const ShiftInfoModal = ({ visible, onClose }: ShiftInfoModalProps) => {
             </Text>
             <Text className="text-lojista-main font-poppins-light text-center">
               Esta tela é o ínicio de um turno, o qual você se manterá após
-              Iniciar o Turno até que ele seja salvo ou cancelado.
+              iniciá-lo até que ele seja salvo ou cancelado.
             </Text>
           </View>
         </Pressable>
