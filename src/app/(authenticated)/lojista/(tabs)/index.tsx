@@ -116,7 +116,7 @@ export default function WelcomeScreenLojista() {
                 startTime={Shift.startTime}
                 totalValue={Shift.totalValue}
                 onPress={() => {
-                  console.log(`Turno ${Shift.id} selecionado`);
+                  router.push("/(authenticated)/lojista/myShifts/${Shift.id}");
                 }}
               />
             ))
