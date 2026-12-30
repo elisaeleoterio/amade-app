@@ -4,6 +4,7 @@ export interface Product {
   id: string;
   title: string;
   description: string;
+  artistName: string;
   price: number;
   status: Status;
   paymentMethod?: PaymentMethod;
@@ -21,6 +22,7 @@ export let MOCK_PRODUCTS: Product[] = [
     title: "Boneco de Fritz",
     description:
       "Boneco tradicional alemão esculpido à mão em madeira de reflorestamento, com detalhes em pintura acrílica.",
+    artistName: "Maria da Silva",
     price: 700.0,
     status: "Disponível",
     paymentMethod: "PIX",
@@ -34,6 +36,7 @@ export let MOCK_PRODUCTS: Product[] = [
     id: "COD-002",
     title: "Relógio de Cuco",
     description: "Relógio de cuco mecânico adaptado com marchetaria local.",
+    artistName: "Maria da Silva",
     price: 1250.0,
     status: "Vendido",
     paymentMethod: "Cartão de Crédito",
@@ -47,6 +50,8 @@ export let MOCK_PRODUCTS: Product[] = [
     title: "Caneca de Chopp",
     description:
       "Caneca rústica tratada com cera de abelha, ideal para decoração ou uso.",
+    artistName: "José da Silva",
+
     price: 85.5,
     status: "Cadastrado",
     imageUrls: [
@@ -58,6 +63,7 @@ export let MOCK_PRODUCTS: Product[] = [
     title: "Caneca de Refri",
     description:
       "Caneca rústica tratada com cera de abelha, ideal para decoração ou uso.",
+    artistName: "José da Silva",
     price: 85.5,
     status: "Quitado",
     imageUrls: [
