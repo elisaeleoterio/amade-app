@@ -76,7 +76,6 @@ export default function NewSaleScreen() {
             }
             renderItem={({ item }) => (
               <ProductCard
-                pressable={false}
                 role={role}
                 title={item.product.title}
                 code={item.product.id}
