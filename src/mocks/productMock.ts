@@ -39,7 +39,7 @@ export let MOCK_PRODUCTS: Product[] = [
     artistName: "Maria da Silva",
     price: 1250.0,
     status: "Vendido",
-    paymentMethod: "Cartão de Crédito",
+    paymentMethod: "Crédito",
     imageUrls: [
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzv6Tv5EOJQkx1qxAIOTDUzf6rhPQ6_CxcR2FwYj2THC6DeSx9sJ5BeAYI&s=10",
       "https://images.unsplash.com/photo-1583344658145-8c0c92bb943d?auto=format&fit=crop&q=80&w=400",
@@ -54,6 +54,7 @@ export let MOCK_PRODUCTS: Product[] = [
 
     price: 85.5,
     status: "Cadastrado",
+    paymentMethod: "PIX",
     imageUrls: [
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg_t0kPewVq2TAfC76rO5MOZYoAo53R2M23LmPlRPH_C3Zlg4IflFyrGA-&s=10",
     ],
@@ -66,6 +67,7 @@ export let MOCK_PRODUCTS: Product[] = [
     artistName: "José da Silva",
     price: 85.5,
     status: "Quitado",
+    paymentMethod: "Débito",
     imageUrls: [
       "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTg_t0kPewVq2TAfC76rO5MOZYoAo53R2M23LmPlRPH_C3Zlg4IflFyrGA-&s=10",
     ],
