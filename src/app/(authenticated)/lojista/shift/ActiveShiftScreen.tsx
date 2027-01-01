@@ -9,7 +9,7 @@ import { roleConfig } from "@/constants/theme";
 import { useShift } from "@/contexts/ShiftContext";
 import { Role } from "@/types/role.type";
 import { useFocusEffect, useRouter } from "expo-router";
-import { CirclePlus } from "lucide-react-native";
+import { CirclePlus, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
 import { BackHandler, FlatList, TouchableOpacity, View } from "react-native";
 
@@ -58,6 +58,14 @@ export default function ActiveShiftScreen() {
         showBack: false,
         appRole: role,
         title: `Turno de ${shift?.date}`,
+        leftContent: (
+          <TouchableOpacity
+            onPress={() => setCancelVisible(true)}
+            activeOpacity={0.7}
+          >
+            <X size={24} color={colors.main} strokeWidth={1.5} />
+          </TouchableOpacity>
+        ),
       }}
       isStatic
       className="bg-general-bg"
@@ -105,23 +113,13 @@ export default function ActiveShiftScreen() {
         )}
 
         {/* Botões */}
-        <View className="flex-row justify-between py-6 bg-general-bg gap-4">
-          <Button
-            appRole={role}
-            variant="outline"
-            onPress={() => setCancelVisible(true)}
-          >
-            <Text>Cancelar</Text>
-          </Button>
-
-          <Button
-            appRole={role}
-            variant="default"
-            onPress={() => setCloseShiftModal(true)}
-          >
-            <Text>Fechar Turno</Text>
-          </Button>
-        </View>
+        <Button
+          appRole={role}
+          variant="default"
+          onPress={() => setCloseShiftModal(true)}
+        >
+          <Text>Fechar Turno</Text>
+        </Button>
       </View>
 
       {/* Modais */}
@@ -132,7 +130,7 @@ export default function ActiveShiftScreen() {
         onConfirm={async () => {
           setCancelVisible(false);
           await cancelShift();
-          router.replace("/(authenticated)/lojista");
+          router.replace("/(authenticated)/lojista/(tabs)");
         }}
       />
       <CloseShiftModal
@@ -140,7 +138,7 @@ export default function ActiveShiftScreen() {
         onClose={() => setCloseShiftModal(false)}
         onFinish={async ({ observationType, note }) => {
           await cancelShift();
-          router.replace("/(authenticated)/lojista");
+          router.replace("/(authenticated)/lojista/(tabs)");
         }}
       />
     </ScreenTemplate>

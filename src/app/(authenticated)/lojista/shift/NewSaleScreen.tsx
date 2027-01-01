@@ -38,7 +38,7 @@ export default function NewSaleScreen() {
       navbar={{
         appRole: role,
         title: "Nova Venda",
-        showBack: true,
+        showBack: false,
       }}
       isStatic
       className="bg-general-bg"
