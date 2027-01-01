@@ -14,6 +14,7 @@ interface ItemCardProps {
   paymentMethod?: string;
   onPress?: () => void;
   quantity?: number;
+  pressable?: boolean;
 }
 const Tag = ({ label, role }: { label?: string; role: Role }) => {
   const colors = roleConfig[role];
@@ -43,12 +44,14 @@ export const ProductCard = ({
   paymentMethod,
   onPress,
   quantity,
+  pressable = true,
 }: ItemCardProps) => {
   const colors = roleConfig[role];
   const formattedPrice = `R$${price.toFixed(2).replace(".", ",")}`;
 
   return (
     <TouchableOpacity
+      disabled={!pressable}
       activeOpacity={0.5}
       onPress={onPress}
       className="mb-4 w-full flex-row rounded-3xl border-[1.5px] p-3 bg-general-bg"
