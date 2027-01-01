@@ -38,7 +38,7 @@ export default function NewSaleScreen() {
       navbar={{
         appRole: role,
         title: "Nova Venda",
-        showBack: true,
+        showBack: false,
       }}
       isStatic
       className="bg-general-bg"
@@ -76,7 +76,6 @@ export default function NewSaleScreen() {
             }
             renderItem={({ item }) => (
               <ProductCard
-                pressable={false}
                 role={role}
                 title={item.product.title}
                 code={item.product.id}

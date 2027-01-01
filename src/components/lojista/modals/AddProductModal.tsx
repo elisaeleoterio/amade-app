@@ -167,7 +167,7 @@ export const AddProductModal = ({
             showsVerticalScrollIndicator={false}
             className="flex-1 mb-4"
             keyboardShouldPersistTaps="handled"
-            style={{ paddingBottom: 60 }}
+            contentContainerStyle={{ paddingBottom: 60 }}
           >
             <View className="mb-4 z-50">
               <Text className="mb-2 font-poppins-medium text-md text-lojista-dark">
@@ -179,7 +179,7 @@ export const AddProductModal = ({
                 placeholderTextColor={colors.main}
                 value={searchQuery}
                 onChangeText={handleSearchChange}
-                className="bg-lojista-main/10 h-12 flex-row items-center px-4 rounded-2xl flex-1 font-poppins-regular text-md text-lojista-main"
+                className="w-full h-12 bg-lojista-main/10 px-4 rounded-2xl font-poppins-regular text-md text-lojista-main"
               />
 
               {searchQuery.length >= 2 && !previewProduct && (

@@ -116,7 +116,10 @@ export default function WelcomeScreenLojista() {
                 startTime={Shift.startTime}
                 totalValue={Shift.totalValue}
                 onPress={() => {
-                  router.push("/(authenticated)/lojista/myShifts/${Shift.id}");
+                  router.push({
+                    pathname: "/(authenticated)/lojista/[id]",
+                    params: { id: Shift.id, origin: "home" },
+                  });
                 }}
               />
             ))
