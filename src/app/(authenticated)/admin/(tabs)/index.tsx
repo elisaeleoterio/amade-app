@@ -49,6 +49,7 @@ export default function WelcomeScreenAdmin() {
   const [monthInvoicing, setMonthInvoicing] = useState(0);
   const [stockAmount, setStockAmount] = useState(0);
 
+  // Trocar por uma requisição do back
   useEffect(() => {
     setUser(MOCK_USER_ARTESAO_LOJISTA);
 
@@ -129,10 +130,7 @@ export default function WelcomeScreenAdmin() {
               value={formatCurrency(monthInvoicing)}
             />
 
-            <StatCard
-              title="Quantidade de Peças em Estoque"
-              value={String(stockAmount)}
-            />
+            <StatCard title="Peças em Estoque" value={String(stockAmount)} />
           </View>
 
           {/* Cards de Redirecionamento */}
